@@ -166,111 +166,113 @@ fun MainScreen(
             }
         }
     ) { padding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp)
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.setSearchQuery(it) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search transactions...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
-                singleLine = true,
-                shape = RoundedCornerShape(24.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
-                )
-            )
-            
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Summary Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Total Expenses", color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text(
-                        "$currency${String.format(Locale.US, "%.2f", total ?: 0.0)}",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 32.sp,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { viewModel.setSearchQuery(it) },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Search transactions...") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
                     )
-                    
-                    if (monthlyBudget > 0) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        val progress = ((total ?: 0.0) / monthlyBudget).toFloat().coerceIn(0f, 1f)
-                        val progressColor = when {
-                            progress > 0.9f -> Color.Red
-                            progress > 0.7f -> Color(0xFFFFA000)
-                            else -> Color(0xFF4CAF50)
-                        }
+                )
+                
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Summary Card
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text("Total Expenses", color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(
+                            "$currency${String.format(Locale.US, "%.2f", total ?: 0.0)}",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 32.sp,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                         
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Monthly Budget", fontSize = 12.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text("$currency${String.format(Locale.US, "%.0f", monthlyBudget)}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        if (monthlyBudget > 0) {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            val progress = ((total ?: 0.0) / monthlyBudget).toFloat().coerceIn(0f, 1f)
+                            val progressColor = when {
+                                progress > 0.9f -> Color.Red
+                                progress > 0.7f -> Color(0xFFFFA000)
+                                else -> Color(0xFF4CAF50)
+                            }
+                            
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Monthly Budget", fontSize = 12.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                Text("$currency${String.format(Locale.US, "%.0f", monthlyBudget)}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier.fillMaxWidth().height(8.dp),
+                                color = progressColor,
+                                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f),
+                            )
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        LinearProgressIndicator(
-                            progress = { progress },
-                            modifier = Modifier.fillMaxWidth().height(8.dp),
-                            color = progressColor,
-                            trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f),
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Simple Chart
+                Text("Expenses by Category", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Spacer(modifier = Modifier.height(8.dp))
+                CategoryChart(expenses = expenses)
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // List of Expenses
+                Text("Transactions", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                LazyRow(modifier = Modifier.fillMaxWidth()) {
+                    items(categories) { cat ->
+                        FilterChip(
+                            selected = categoryFilter == cat,
+                            onClick = { viewModel.setCategoryFilter(cat) },
+                            label = { Text(cat) },
+                            modifier = Modifier.padding(end = 8.dp)
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(8.dp))
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Simple Chart
-            Text("Expenses by Category", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Spacer(modifier = Modifier.height(8.dp))
-            CategoryChart(expenses = expenses)
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // List of Expenses
-            Text("Transactions", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            LazyRow(modifier = Modifier.fillMaxWidth()) {
-                items(categories) { cat ->
-                    FilterChip(
-                        selected = categoryFilter == cat,
-                        onClick = { viewModel.setCategoryFilter(cat) },
-                        label = { Text(cat) },
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
 
             if (expenses.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
-                    Text("No expenses yet. Add one!", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Text("No expenses yet. Add one!", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             } else {
-                LazyColumn(modifier = Modifier.fillMaxSize().weight(1f)) {
-                    items(expenses, key = { it.id }) { expense ->
-                        AnimatedVisibility(
-                            visible = true, // Simplified animation logic
-                            enter = fadeIn() + slideInVertically(),
-                            exit = fadeOut()
-                        ) {
-                            ExpenseItem(
-                                expense = expense,
-                                currency = currency,
-                                onDelete = { viewModel.deleteExpense(expense) }
-                            )
-                        }
+                items(expenses, key = { it.id }) { expense ->
+                    AnimatedVisibility(
+                        visible = true, // Simplified animation logic
+                        enter = fadeIn() + slideInVertically(),
+                        exit = fadeOut()
+                    ) {
+                        ExpenseItem(
+                            expense = expense,
+                            currency = currency,
+                            onDelete = { viewModel.deleteExpense(expense) }
+                        )
                     }
                 }
             }
