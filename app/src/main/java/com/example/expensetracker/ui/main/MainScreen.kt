@@ -254,11 +254,11 @@ fun MainScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             if (expenses.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
                     Text("No expenses yet. Add one!", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(modifier = Modifier.fillMaxSize().weight(1f)) {
                     items(expenses, key = { it.id }) { expense ->
                         AnimatedVisibility(
                             visible = true, // Simplified animation logic
@@ -304,8 +304,11 @@ fun CategoryChart(expenses: List<Expense>) {
         Canvas(modifier = Modifier
             .fillMaxWidth()
             .height(150.dp)) {
-            val barWidth = size.width / (categoryTotals.size * 2)
-            var startX = barWidth / 2
+            val maxBars = 5f
+            val calculatedBarWidth = size.width / (categoryTotals.size * 2)
+            val barWidth = minOf(calculatedBarWidth, size.width / (maxBars * 2))
+            val totalWidth = categoryTotals.size * barWidth * 2
+            var startX = (size.width - totalWidth) / 2 + barWidth / 2
 
             categoryTotals.entries.forEachIndexed { index, entry ->
                 val barHeight = (entry.value / maxTotal).toFloat() * size.height
